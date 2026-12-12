@@ -1,13 +1,13 @@
 # 宝塔 Git 部署（接法 A：deploy 分支只放构建产物）
 
 - 站点：`docs.starfallplain.cn`（阿里云杭州 `120.27.149.247`，大陆备案，nginx）
-- 仓库：`https://github.com/cloudiyn/SFP-wiki`
+- 仓库：`https://github.com/Starfallplain/SFP-wiki`
 - 思路：本地构建 → 把 `build/` 推成 `deploy` 分支 → 宝塔拉这个分支 → 站点根目录就是产物。**服务器不装 Node、不跑构建**。
 
 ```text
-main（源码）──npm run build──▶ build/ ──force push──▶ deploy 分支
+main（源码）──npm run build──▶ build/ ──追加提交──▶ deploy 分支
                                                       │
-                                      宝塔 git fetch + reset --hard
+                                      宝塔 git pull（首次需 reset）
                                                       ▼
                                     /www/wwwroot/docs.starfallplain.cn
 ```
@@ -18,9 +18,9 @@ main（源码）──npm run build──▶ build/ ──force push──▶ de
 bash scripts/publish-deploy.sh
 ```
 
-脚本做三件事：`npm run build` → 在 `build/` 里 init 一个临时仓库 → `git push -f origin deploy`。
+脚本做三件事：`npm run build` → 在 `build/` 里按当前产物生成一个新提交（父提交是远端 `deploy`）→ `git push origin deploy`。每次发布都在远端历史后追加，服务器 `git pull` 可以正常快进。
 
-推送需要非交互凭据：本机已配 GitHub SSH key，或 `git config --global credential.helper` 里存了 HTTPS 凭据。想换地址就 `REMOTE=git@github.com:cloudiyn/SFP-wiki.git bash scripts/publish-deploy.sh`。
+推送需要非交互凭据：本机已配 GitHub SSH key，或 `git config --global credential.helper` 里存了 HTTPS 凭据。想换地址就 `REMOTE=git@github.com:Starfallplain/SFP-wiki.git bash scripts/publish-deploy.sh`。
 
 ## 2. 宝塔建站（只做一次）
 
@@ -32,7 +32,7 @@ bash scripts/publish-deploy.sh
 | --- | --- |
 | 域名 | `docs.starfallplain.cn` |
 | 网站目录 | `/www/wwwroot/docs.starfallplain.cn`（**必须为空**） |
-| 仓库 | `https://github.com/cloudiyn/SFP-wiki.git` |
+| 仓库 | `https://github.com/Starfallplain/SFP-wiki.git` |
 | 分支 | `deploy` |
 
 首次创建时面板会提示安装 **Webhook 插件**，按提示装。面板会生成一对 SSH Key，把它加到 GitHub 仓库 **Settings → Deploy keys**（只读即可），否则私有化或 SSH 方式拉取会失败。
@@ -42,11 +42,15 @@ bash scripts/publish-deploy.sh
 宝塔 **网站 → 站点 → Git 管理 → 仓库 → 部署脚本**：
 
 ```bash
-git fetch origin deploy
-git reset --hard origin/deploy
+# 正常发布：deploy 每次追加提交，直接快进
+git pull
+
+# 服务器本地还是旧版「单提交 + force push」历史时，先 reset 一次，
+# 之后就能一直用上面的 git pull：
+# git fetch origin deploy && git reset --hard origin/deploy
 ```
 
-必须用 `reset` 而不是 `pull`：发布脚本每次都是 **force push**，远端历史与服务器本地分叉，`git pull` 会直接报 `fatal: Not possible to fast-forward`。
+旧版发布脚本是单提交 + force push，服务器本地与远端没有共同历史，`git pull` 会报 `Need to specify how to reconcile divergent branches`。2026-12 起发布脚本改为追加提交，只有还没 reset 过的服务器需要手工 reset 一次。
 
 ## 4. GitHub Webhook
 
@@ -111,7 +115,7 @@ curl -s  https://docs.starfallplain.cn/.git/config         # 403 / 404
 
 ## 7. 回滚
 
-`deploy` 分支每次都是单提交 + force push，**没有历史**。要回滚就在源码里退回上一个提交重新发布：
+`deploy` 分支现在保留每次发布的提交历史（每条提交都是一份完整构建）。要回滚就在源码里退回上一个提交重新发布，新提交会正常接在历史后面：
 
 ```bash
 git checkout <上一个提交>

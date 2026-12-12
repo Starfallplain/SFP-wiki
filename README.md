@@ -67,17 +67,17 @@ npm run build -- --bundle-analyzer  # 打开包体积分析页
 生产站在 `docs.starfallplain.cn`（阿里云杭州，备案在江苏，所以不能上 GitHub Pages / Cloudflare）。走「本地构建 → 推 `deploy` 分支 → 宝塔 Webhook 拉取」这条路，服务器不装 Node、不跑构建。
 
 ```bash
-bash scripts/publish-deploy.sh   # npm run build + force push 到 deploy 分支
+bash scripts/publish-deploy.sh   # npm run build + 追加提交到 deploy 分支
 ```
 
 服务器端只需一条部署脚本：
 
 ```bash
-git fetch origin deploy
-git reset --hard origin/deploy
+git pull   # deploy 每次追加提交，可快进；服务器本地还是旧版单提交历史时先 reset 一次
+# git fetch origin deploy && git reset --hard origin/deploy
 ```
 
-`deploy` 分支是单提交 + force push，所以必须 `reset` 不能 `pull`。建站、Webhook、nginx（含 `/.git/` 拒绝访问与缓存策略）的完整步骤见 [deploy/baota-git.md](deploy/baota-git.md)。
+旧版发布脚本是单提交 + force push，与服务器本地历史分叉，`git pull` 会失败；现在改为追加提交，reset 一次之后就能一直用 `git pull`。建站、Webhook、nginx（含 `/.git/` 拒绝访问与缓存策略）的完整步骤见 [deploy/baota-git.md](deploy/baota-git.md)。
 
 > 注意：宝塔一个域名只能挂一个站点，同域名建 Git 站点要先备份并删除旧站，SSL 需要重新配置。
 
@@ -111,7 +111,7 @@ git reset --hard origin/deploy
 ├─ sidebars.ts                  # 游玩文档侧边栏
 ├─ sidebars.plugins.ts          # 插件文档侧边栏
 ├─ sidebars.practical.ts        # 实用文档侧边栏
-├─ scripts/publish-deploy.sh     # 构建并 force push 到 deploy 分支
+├─ scripts/publish-deploy.sh     # 构建并追加提交到 deploy 分支
 ├─ deploy/baota-git.md           # 宝塔 Git 部署步骤与 nginx 片段
 └─ package.json
 ```

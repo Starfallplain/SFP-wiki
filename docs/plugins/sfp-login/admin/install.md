@@ -4,6 +4,10 @@ title: 安装与部署
 sidebar_label: 安装
 ---
 
+:::warning 仓库已归档
+SFP-login 的源码仓库已停止维护并归档为只读，本文档仅作历史存档，不再随插件更新；安装与使用请自行评估风险。
+:::
+
 SFP-login 装在 **Velocity 代理**上，不装在后端 Paper 服务器。
 
 ## 前置条件

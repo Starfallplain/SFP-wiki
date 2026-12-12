@@ -6,9 +6,13 @@ sidebar_label: 插件总览
 
 import ManualSwitch, {icons} from '@site/src/components/ManualSwitch';
 
+:::warning 仓库已归档
+SFP-login 的源码仓库已停止维护并归档为只读，本文档仅作历史存档，不再随插件更新；安装与使用请自行评估风险。
+:::
+
 **SFP-login** 是服务器在用的**登录认证插件**，跑在 Velocity 代理上（不是 Paper 后端插件），负责「谁在登录、用什么方式登录、认证完成前把玩家放在哪里」。
 
-它是开源项目 **HyperZoneLogin** 的 fork（AGPL-3.0），上游文档在 [docs.h2l.icu](https://docs.h2l.icu)，本仓库为 [github.com/cloudiyn/SFP-login](https://github.com/cloudiyn/SFP-login)。
+它是开源项目 **HyperZoneLogin** 的 fork（AGPL-3.0），上游文档在 [docs.h2l.icu](https://docs.h2l.icu)，仓库已迁至 [github.com/Starfallplain/SFP-login](https://github.com/Starfallplain/SFP-login)，并已停止维护、归档为只读。
 
 :::info 和 SFP-main 的关系
 SFP-main 装在后端 Paper 服务器上，管菜单、传送、清扫、假人、处罚；

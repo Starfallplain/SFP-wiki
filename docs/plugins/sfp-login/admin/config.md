@@ -4,6 +4,10 @@ title: 配置说明
 sidebar_label: 配置
 ---
 
+:::warning 仓库已归档
+SFP-login 的源码仓库已停止维护并归档为只读，本文档仅作历史存档，不再随插件更新；安装与使用请自行评估风险。
+:::
+
 所有配置文件都在代理的 `plugins/sfplogin/` 下。首次启动自动生成，改完执行 `/sfplogin reload`（部分项要重启代理）。
 
 ## 文件地图

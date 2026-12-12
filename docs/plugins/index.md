@@ -21,7 +21,7 @@ import ManualSwitch, {icons} from '@site/src/components/ManualSwitch';
     },
     {
       title: 'SFP-login',
-      desc: '登录认证框架（HyperZoneLogin fork）：离线注册登录、正版验证、Floodgate 基岩版、邮箱找回、TOTP 二步验证。',
+      desc: '登录认证框架（HyperZoneLogin fork）：离线注册登录、正版验证、Floodgate 基岩版、邮箱找回、TOTP 二步验证（仓库已归档，仅存档）。',
       to: '/plugins/sfp-login',
       icon: icons.login,
     },
@@ -44,4 +44,4 @@ SFP-main 的假人系统与处罚系统只在腐竹手册里讲，因为它们�
 ## 相关仓库
 
 - SFP-main：[github.com/cloudiyn/SFP-main](https://github.com/cloudiyn/SFP-main)（AGPL-3.0）
-- SFP-login：[github.com/cloudiyn/SFP-login](https://github.com/cloudiyn/SFP-login)（上游为 HyperZoneLogin，AGPL-3.0）
+- SFP-login：[github.com/Starfallplain/SFP-login](https://github.com/Starfallplain/SFP-login)（上游为 HyperZoneLogin，AGPL-3.0；仓库已归档）

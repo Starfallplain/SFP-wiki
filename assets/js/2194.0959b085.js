@@ -1,0 +1,1 @@
+"use strict";(self.webpackChunksfp_wiki=self.webpackChunksfp_wiki||[]).push([[2194],{2194:(e,s,i)=>{i.d(s,{createTreemapServices:()=>k.d});var k=i(1048);i(184)}}]);

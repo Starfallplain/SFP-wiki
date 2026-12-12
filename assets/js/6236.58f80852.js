@@ -1,0 +1,1 @@
+"use strict";(self.webpackChunksfp_wiki=self.webpackChunksfp_wiki||[]).push([[6236],{6236:(e,s,i)=>{i.d(s,{createCynefinServices:()=>k.t});var k=i(9760);i(184)}}]);

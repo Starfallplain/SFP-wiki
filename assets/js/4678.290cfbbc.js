@@ -1,0 +1,1 @@
+"use strict";(self.webpackChunksfp_wiki=self.webpackChunksfp_wiki||[]).push([[4678],{4678:(e,s,i)=>{i.d(s,{createPieServices:()=>k.f});var k=i(8701);i(184)}}]);

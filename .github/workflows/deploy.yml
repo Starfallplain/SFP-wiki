@@ -1,7 +1,7 @@
 name: Deploy to deploy branch
 
-# 每次推送到 main（源码）后自动构建，并把 build/ 作为新提交追加到 deploy 分支。
-# 复用仓库现有的 scripts/publish-deploy.sh，不在 workflow 里重写构建/提交逻辑。
+# 每次推送到 main（源码）后构建站点，并把 build/ 作为新提交追加到 deploy 分支。
+# 拆成 build / deploy 两个 job，每个步骤独立具名，GitHub Actions 页面可逐步查看。
 # deploy 分支的 push 不触发本 workflow（branches 仅 main），避免自触发循环。
 on:
   push:
@@ -11,27 +11,56 @@ on:
 permissions:
   contents: write
 
-# 串行化：脚本每次基于远端 deploy 的最新提交追加，并发 push 会造成 non-fast-forward。
+# 串行化：deploy 基于远端 deploy 的最新提交追加，并发 push 会造成 non-fast-forward。
 concurrency:
   group: deploy-branch
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  build:
+    name: 构建站点
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: 检出源码
+        uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      - name: 安装 Node.js 20
+        uses: actions/setup-node@v4
         with:
           node-version: 20
           cache: npm
 
-      - name: Install dependencies
+      - name: 安装依赖
         run: npm ci
 
-      - name: Build and push deploy branch
+      - name: 构建 Docusaurus 站点
+        run: npm run build
+
+      - name: 上传构建产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-build
+          path: build/
+          retention-days: 1
+          if-no-files-found: error
+
+  deploy:
+    name: 发布到 deploy 分支
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出源码
+        uses: actions/checkout@v4
+
+      - name: 下载构建产物
+        uses: actions/download-artifact@v4
+        with:
+          name: site-build
+          path: build/
+
+      - name: 追加提交并推送到 deploy
         env:
+          SKIP_BUILD: "1"
           # 脚本在 build/ 里 git init，那个独立仓库继承不到 checkout 写入的凭据，
           # 所以显式传一个带 token 的 REMOTE，让 fetch/push 都能认证。
           REMOTE: https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git

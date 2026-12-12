@@ -18,8 +18,12 @@ cd "$(dirname "$0")/.."
 REMOTE="${REMOTE:-$(git remote get-url origin)}"
 BRANCH="${BRANCH:-deploy}"
 
-echo "==> 构建（npm run build）"
-npm run build
+if [ "${SKIP_BUILD:-0}" = "1" ]; then
+  echo "==> 跳过构建（已由 CI 的上游 job 完成）"
+else
+  echo "==> 构建（npm run build）"
+  npm run build
+fi
 
 echo "==> 生成 $BRANCH 提交（接在远端历史之后）"
 # 复用 build/.git（如果上次发布留下过），但每次都按当前 build/ 重建索引。

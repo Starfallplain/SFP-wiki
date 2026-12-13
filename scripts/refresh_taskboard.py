@@ -164,7 +164,10 @@ def write_json(path, data):
     try:
         with os.fdopen(handle, "w", encoding="utf-8") as output:
             json.dump(data, output, ensure_ascii=False)
+        # mkstemp 默认 0600，nginx 的 www 用户会读不到，必须显式放开。
+        os.chmod(temporary, 0o644)
         os.replace(temporary, path)
+        os.chmod(path, 0o644)
     except Exception:
         if os.path.exists(temporary):
             os.unlink(temporary)

@@ -33,6 +33,44 @@ function selectName(value, options) {
   return options.get(value.id) || null;
 }
 
+const ISSUE_TYPE_RE = /"issueType":\{"id":"[^"]+","name":"((?:[^"\\]|\\.)+)"/;
+
+async function fetchIssueType(url) {
+  try {
+    const response = await fetch(url, {
+      headers: {'User-Agent': 'sfp-wiki-build/1.0'},
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!response.ok) {
+      return null;
+    }
+    const page = await response.text();
+    const match = ISSUE_TYPE_RE.exec(page);
+    return match ? JSON.parse(`"${match[1]}"`) : null;
+  } catch {
+    return null;
+  }
+}
+
+async function attachIssueTypes(groups) {
+  const urls = [
+    ...new Set(groups.flatMap((group) => group.items.map((item) => item.url)).filter(Boolean)),
+  ];
+  const types = new Map();
+  for (let index = 0; index < urls.length; index += 6) {
+    const chunk = urls.slice(index, index + 6);
+    const results = await Promise.all(
+      chunk.map(async (url) => [url, await fetchIssueType(url)]),
+    );
+    results.forEach(([url, type]) => types.set(url, type));
+  }
+  groups.forEach((group) => {
+    group.items.forEach((item) => {
+      item.type = item.url ? types.get(item.url) || null : null;
+    });
+  });
+}
+
 module.exports = function projectBoard() {
   return {
     name: 'sfp-project-board',
@@ -101,6 +139,7 @@ module.exports = function projectBoard() {
           .map((name) => ({name, items: byGroup.get(name) || []}))
           .filter((group) => group.items.length > 0);
 
+        await attachIssueTypes(groups);
         return {ok: true, fetchedAt, groups, error: null};
       } catch (error) {
         return {ok: false, fetchedAt, groups: [], error: error.message};

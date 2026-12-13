@@ -17,7 +17,9 @@ import os
 import re
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
+from html import unescape
 from urllib.request import Request, urlopen
 
 SOURCE = "https://planboard.starfallplain.cn/"
@@ -47,6 +49,39 @@ def select_name(value, options):
     if isinstance(value.get("name"), str):
         return value["name"]
     return options.get(value.get("id"))
+
+
+ISSUE_TYPE_RE = re.compile(r'"issueType":\{"id":"[^"]+","name":"((?:[^"\\]|\\.)+)"')
+
+
+def fetch_issue_type(url):
+    """从公开 issue 页面读 Issue Type（项目页本身不返回这个值）。"""
+    try:
+        request = Request(url, headers={"User-Agent": "sfp-wiki-taskboard/1.0"})
+        with urlopen(request, timeout=15) as response:
+            page = response.read().decode("utf-8", "replace")
+        match = ISSUE_TYPE_RE.search(page)
+        return unescape(match.group(1)) if match else None
+    except Exception:
+        return None
+
+
+def attach_issue_types(groups):
+    urls = sorted(
+        {
+            item["url"]
+            for group in groups
+            for item in group["items"]
+            if item.get("url")
+        }
+    )
+    if not urls:
+        return
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        types = dict(zip(urls, pool.map(fetch_issue_type, urls)))
+    for group in groups:
+        for item in group["items"]:
+            item["type"] = types.get(item.get("url"))
 
 
 def build_payload(html):
@@ -106,6 +141,7 @@ def build_payload(html):
         for name in ordered_names
         if by_group.get(name)
     ]
+    attach_issue_types(groups)
     return {
         "ok": True,
         "fetchedAt": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),

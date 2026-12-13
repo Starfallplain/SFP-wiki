@@ -21,6 +21,7 @@ type BoardItem = {
   url?: string;
   assignees: string[];
   priority?: string | null;
+  type?: string | null;
 };
 
 type BoardGroup = {name: string; items: BoardItem[]};
@@ -43,11 +44,56 @@ function formatBoardTime(iso?: string) {
     .replace('T', ' ');
 }
 
+function IssueTypeBadge({type}: {type?: string | null}) {
+  if (!type) {
+    return null;
+  }
+  const isBug = /bug/i.test(type);
+  return (
+    <span
+      className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ${
+        isBug
+          ? 'bg-red-50 text-red-700 dark:bg-red-950/50 dark:text-red-300'
+          : 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-300'
+      }`}>
+      {type}
+    </span>
+  );
+}
+
+function withBoardTypes(data: BoardData | undefined, types: Map<string, string>) {
+  if (!data) {
+    return data;
+  }
+  return {
+    ...data,
+    groups: data.groups.map((group) => ({
+      ...group,
+      items: group.items.map((item) => ({
+        ...item,
+        type: item.type ?? (item.url ? types.get(item.url) : null) ?? null,
+      })),
+    })),
+  };
+}
+
 function ProjectBoard() {
   const pluginData = useGlobalData()['sfp-project-board'] as
     | Record<string, BoardData>
     | undefined;
-  const [data, setData] = React.useState<BoardData | undefined>(pluginData?.default);
+  const fallback = pluginData?.default;
+  const fallbackTypes = React.useMemo(() => {
+    const types = new Map<string, string>();
+    (fallback?.groups ?? []).forEach((group) => {
+      group.items.forEach((item) => {
+        if (item.url && item.type) {
+          types.set(item.url, item.type);
+        }
+      });
+    });
+    return types;
+  }, [fallback]);
+  const [data, setData] = React.useState<BoardData | undefined>(fallback);
 
   React.useEffect(() => {
     let active = true;
@@ -59,7 +105,7 @@ function ProjectBoard() {
         }
         const parsed = JSON.parse(cached) as BoardData;
         if (active && parsed && Array.isArray(parsed.groups)) {
-          setData(parsed);
+          setData(withBoardTypes(parsed, fallbackTypes));
         }
       } catch {
         // 缓存损坏就忽略，继续用构建时的快照
@@ -75,10 +121,11 @@ function ProjectBoard() {
         if (!fresh || !Array.isArray(fresh.groups)) {
           throw new Error('bad taskboard data');
         }
+        const merged = withBoardTypes(fresh, fallbackTypes) as BoardData;
         if (active) {
-          setData(fresh);
+          setData(merged);
           try {
-            window.localStorage.setItem(BOARD_CACHE_KEY, JSON.stringify(fresh));
+            window.localStorage.setItem(BOARD_CACHE_KEY, JSON.stringify(merged));
           } catch {
             // 浏览器禁用本地存储时，只影响缓存，不影响显示
           }
@@ -143,19 +190,22 @@ function ProjectBoard() {
                   style={{gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))'}}>
                   {group.items.map((item) => (
                     <li key={item.title} className="text-sm leading-snug">
-                      {item.url ? (
-                        <a
-                          href={item.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="font-medium text-blue-700! hover:no-underline! dark:text-blue-400!">
-                          {item.title}
-                        </a>
-                      ) : (
-                        <span className="font-medium text-slate-800 dark:text-slate-200">
-                          {item.title}
-                        </span>
-                      )}
+                      <div className="flex flex-wrap items-center gap-2">
+                        {item.url ? (
+                          <a
+                            href={item.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-medium text-blue-700! hover:no-underline! dark:text-blue-400!">
+                            {item.title}
+                          </a>
+                        ) : (
+                          <span className="font-medium text-slate-800 dark:text-slate-200">
+                            {item.title}
+                          </span>
+                        )}
+                        <IssueTypeBadge type={item.type} />
+                      </div>
                       {(item.assignees.length > 0 || item.priority) && (
                         <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
                           {item.assignees.length > 0 && <span>负责人：{item.assignees.join('、')}</span>}

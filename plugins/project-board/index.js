@@ -94,6 +94,12 @@ module.exports = function projectBoard() {
         const statusOptions = new Map(
           (statusColumn?.settings?.options || []).map((option) => [option.id, option.name]),
         );
+        const statusColors = new Map(
+          (statusColumn?.settings?.options || []).map((option) => [
+            option.name,
+            option.color || null,
+          ]),
+        );
         const priorityOptions = new Map(
           (priorityColumn?.settings?.options || []).map((option) => [option.id, option.name]),
         );
@@ -136,7 +142,11 @@ module.exports = function projectBoard() {
           ...[...byGroup.keys()].filter((name) => !statusNames.has(name)),
         ];
         const groups = orderedNames
-          .map((name) => ({name, items: byGroup.get(name) || []}))
+          .map((name) => ({
+            name,
+            color: statusColors.get(name) || null,
+            items: byGroup.get(name) || [],
+          }))
           .filter((group) => group.items.length > 0);
 
         await attachIssueTypes(groups);

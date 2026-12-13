@@ -93,6 +93,9 @@ def build_payload(html):
     status_settings = status_column.get("settings") or {}
     priority_settings = (priority_column or {}).get("settings") or {}
     status_options = {o["id"]: o["name"] for o in status_settings.get("options", [])}
+    status_colors = {
+        o["name"]: o.get("color") for o in status_settings.get("options", [])
+    }
     priority_options = {o["id"]: o["name"] for o in priority_settings.get("options", [])}
     status_names = set(status_options.values())
     group_names = {
@@ -137,7 +140,11 @@ def build_payload(html):
     ordered_names = [o["name"] for o in status_settings.get("options", [])]
     ordered_names += [name for name in by_group if name not in status_names]
     groups = [
-        {"name": name, "items": by_group.get(name, [])}
+        {
+            "name": name,
+            "color": status_colors.get(name),
+            "items": by_group.get(name, []),
+        }
         for name in ordered_names
         if by_group.get(name)
     ]

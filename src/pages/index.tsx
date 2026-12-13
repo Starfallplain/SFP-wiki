@@ -24,7 +24,7 @@ type BoardItem = {
   type?: string | null;
 };
 
-type BoardGroup = {name: string; items: BoardItem[]};
+type BoardGroup = {name: string; color?: string | null; items: BoardItem[]};
 
 type BoardData = {ok: boolean; fetchedAt: string; groups: BoardGroup[]};
 
@@ -44,6 +44,53 @@ function formatBoardTime(iso?: string) {
     .replace('T', ' ');
 }
 
+const BOARD_THEMES: Record<string, {bar: string; dot: string; count: string}> = {
+  ORANGE: {
+    bar: 'bg-orange-400',
+    dot: 'bg-orange-500',
+    count: 'bg-orange-50 text-orange-700 dark:bg-orange-950/50 dark:text-orange-300',
+  },
+  GREEN: {
+    bar: 'bg-green-400',
+    dot: 'bg-green-500',
+    count: 'bg-green-50 text-green-700 dark:bg-green-950/50 dark:text-green-300',
+  },
+  YELLOW: {
+    bar: 'bg-amber-400',
+    dot: 'bg-amber-500',
+    count: 'bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300',
+  },
+  PINK: {
+    bar: 'bg-pink-400',
+    dot: 'bg-pink-500',
+    count: 'bg-pink-50 text-pink-700 dark:bg-pink-950/50 dark:text-pink-300',
+  },
+  PURPLE: {
+    bar: 'bg-purple-400',
+    dot: 'bg-purple-500',
+    count: 'bg-purple-50 text-purple-700 dark:bg-purple-950/50 dark:text-purple-300',
+  },
+  BLUE: {
+    bar: 'bg-blue-400',
+    dot: 'bg-blue-500',
+    count: 'bg-blue-50 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300',
+  },
+  RED: {
+    bar: 'bg-red-400',
+    dot: 'bg-red-500',
+    count: 'bg-red-50 text-red-700 dark:bg-red-950/50 dark:text-red-300',
+  },
+  GRAY: {
+    bar: 'bg-slate-400',
+    dot: 'bg-slate-500',
+    count: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300',
+  },
+};
+
+function boardTheme(color?: string | null) {
+  return (color && BOARD_THEMES[color]) || BOARD_THEMES.GRAY;
+}
+
 function IssueTypeBadge({type}: {type?: string | null}) {
   if (!type) {
     return null;
@@ -61,7 +108,11 @@ function IssueTypeBadge({type}: {type?: string | null}) {
   );
 }
 
-function withBoardTypes(data: BoardData | undefined, types: Map<string, string>) {
+function withBoardMeta(
+  data: BoardData | undefined,
+  types: Map<string, string>,
+  colors: Map<string, string>,
+) {
   if (!data) {
     return data;
   }
@@ -69,6 +120,7 @@ function withBoardTypes(data: BoardData | undefined, types: Map<string, string>)
     ...data,
     groups: data.groups.map((group) => ({
       ...group,
+      color: group.color ?? colors.get(group.name) ?? null,
       items: group.items.map((item) => ({
         ...item,
         type: item.type ?? (item.url ? types.get(item.url) : null) ?? null,
@@ -93,6 +145,15 @@ function ProjectBoard() {
     });
     return types;
   }, [fallback]);
+  const fallbackColors = React.useMemo(() => {
+    const colors = new Map<string, string>();
+    (fallback?.groups ?? []).forEach((group) => {
+      if (group.color) {
+        colors.set(group.name, group.color);
+      }
+    });
+    return colors;
+  }, [fallback]);
   const [data, setData] = React.useState<BoardData | undefined>(fallback);
 
   React.useEffect(() => {
@@ -105,7 +166,7 @@ function ProjectBoard() {
         }
         const parsed = JSON.parse(cached) as BoardData;
         if (active && parsed && Array.isArray(parsed.groups)) {
-          setData(withBoardTypes(parsed, fallbackTypes));
+          setData(withBoardMeta(parsed, fallbackTypes, fallbackColors));
         }
       } catch {
         // 缓存损坏就忽略，继续用构建时的快照
@@ -121,7 +182,7 @@ function ProjectBoard() {
         if (!fresh || !Array.isArray(fresh.groups)) {
           throw new Error('bad taskboard data');
         }
-        const merged = withBoardTypes(fresh, fallbackTypes) as BoardData;
+        const merged = withBoardMeta(fresh, fallbackTypes, fallbackColors) as BoardData;
         if (active) {
           setData(merged);
           try {
@@ -175,19 +236,24 @@ function ProjectBoard() {
           <div
             className="mt-6 grid gap-4"
             style={{gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))'}}>
-            {groups.map((group) => (
-              <div
-                key={group.name}
-                className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/50">
-                <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-800 dark:text-slate-200">
-                  {group.name}
-                  <span className="rounded-full bg-slate-200 px-2 py-0.5 text-xs text-slate-600 dark:bg-slate-800 dark:text-slate-400">
-                    {group.items.length}
-                  </span>
-                </h3>
-                <ul
-                  className="mt-3 grid gap-x-6 gap-y-3"
-                  style={{gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))'}}>
+            {groups.map((group) => {
+              const theme = boardTheme(group.color);
+              return (
+                <div
+                  key={group.name}
+                  className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-950/50">
+                  <div className={`h-1 ${theme.bar}`} />
+                  <div className="p-4">
+                    <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-800 dark:text-slate-200">
+                      <span className={`h-2 w-2 shrink-0 rounded-full ${theme.dot}`} />
+                      {group.name}
+                      <span className={`rounded-full px-2 py-0.5 text-xs ${theme.count}`}>
+                        {group.items.length}
+                      </span>
+                    </h3>
+                    <ul
+                      className="mt-3 grid gap-x-6 gap-y-3"
+                      style={{gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))'}}>
                   {group.items.map((item) => (
                     <li key={item.title} className="text-sm leading-snug">
                       <div className="flex flex-wrap items-center gap-2">
@@ -214,9 +280,11 @@ function ProjectBoard() {
                       )}
                     </li>
                   ))}
-                </ul>
-              </div>
-            ))}
+                    </ul>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         ) : (
           <div className="mt-6 rounded-xl border border-dashed border-slate-300 p-5 text-sm text-slate-500 dark:border-slate-700 dark:text-slate-400">

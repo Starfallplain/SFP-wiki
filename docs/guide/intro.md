@@ -18,7 +18,7 @@ sidebar_label: 介绍
 | 章节 | 适合谁 | 内容 |
 | --- | --- | --- |
 | [玩家游玩守则](/guide/rules) | <strong className="doc-red">**所有人，必读**</strong> | 行为规范、违规处罚标准 |
-| [登录方式](/guide/play/login) | 第一次进服 | 离线 / 正版 / LittleSkin 三种登录 |
+| [登录方式](/guide/play/login) | 第一次进服 | 正版 / LittleSkin 两种登录 |
 | [进服地址](/guide/play/join) | 第一次进服 | 主线路与备用线路 |
 | [服务器插件指南](/guide/play/plugins) | 进服之后 | 菜单传送、领地、乐器、听歌等玩家可用插件 |
 | [森罗酒馆](/guide/play/tavern) | 想酿酒 | 种葡萄、榨汁、发酵、接酒、调鸡尾酒 |
@@ -32,7 +32,7 @@ sidebar_label: 介绍
 详见[玩家决策制度](/guide/features/decision)。
 
 :::info 一分钟了解这个服
-- 三种登录方式任选：离线 / 正版 / LittleSkin
+- 两种登录方式任选：正版 / LittleSkin（离线登录已关闭）
 - 主线路 `starfallplain.cn`，卡了换备用线路
 - 菜单传送、领地、乐器、听歌都有插件，见[服务器插件指南](/guide/play/plugins)
 - 玩家可以提建议，服主 **168 小时内** 回复

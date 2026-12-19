@@ -10,6 +10,10 @@ import ManualSwitch, {icons} from '@site/src/components/ManualSwitch';
 SFP-login 的源码仓库已停止维护并归档为只读，本文档仅作历史存档，不再随插件更新；安装与使用请自行评估风险。
 :::
 
+:::info 本服现状
+本服已关闭离线认证模块（`modules.auth-offline=false`），仅启用正版、LittleSkin 与基岩版（Floodgate）登录；下方能力表中的「离线 / 本地账号」仅描述插件本身的能力。
+:::
+
 **SFP-login** 是服务器在用的**登录认证插件**，跑在 Velocity 代理上（不是 Paper 后端插件），负责「谁在登录、用什么方式登录、认证完成前把玩家放在哪里」。
 
 它是开源项目 **HyperZoneLogin** 的 fork（AGPL-3.0），上游文档在 [docs.h2l.icu](https://docs.h2l.icu)，仓库已迁至 [github.com/Starfallplain/SFP-login](https://github.com/Starfallplain/SFP-login)，并已停止维护、归档为只读。

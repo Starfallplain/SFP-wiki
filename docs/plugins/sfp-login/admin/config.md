@@ -8,6 +8,10 @@ sidebar_label: 配置
 SFP-login 的源码仓库已停止维护并归档为只读，本文档仅作历史存档，不再随插件更新；安装与使用请自行评估风险。
 :::
 
+:::info 本服现状
+本服 Velocity 的 `plugins/hyperzonelogin/core.conf` 中已设置 `modules.auth-offline=false`，**离线认证已关闭**；玩家只能使用正版 / LittleSkin / 基岩版登录。
+:::
+
 所有配置文件都在代理的 `plugins/sfplogin/` 下。首次启动自动生成，改完执行 `/sfplogin reload`（部分项要重启代理）。
 
 ## 文件地图
@@ -46,7 +50,7 @@ SFP-login 的源码仓库已停止维护并归档为只读，本文档仅作历�
 
 | 键 | 默认 | 说明 |
 | --- | --- | --- |
-| `modules.authOffline` | `true` | 关掉后离线模块不生效 |
+| `modules.authOffline` | `true` | 关掉后离线模块不生效（**本服已设为 `false`，关闭离线认证**） |
 | `modules.authYggd` | `true` | 正版模块开关 |
 | `modules.authFloodgate` | `true` | 基岩版模块开关 |
 | `modules.safe` | `true` | 安全模块开关 |

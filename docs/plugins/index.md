@@ -21,7 +21,7 @@ import ManualSwitch, {icons} from '@site/src/components/ManualSwitch';
     },
     {
       title: 'SFP-login',
-      desc: '登录认证框架（HyperZoneLogin fork）：离线注册登录、正版验证、Floodgate 基岩版、邮箱找回、TOTP 二步验证（仓库已归档，仅存档）。',
+      desc: '登录认证框架（HyperZoneLogin fork，仓库已归档）：本服已关闭离线认证，仅使用正版 / LittleSkin / Floodgate 基岩版登录。',
       to: '/plugins/sfp-login',
       icon: icons.login,
     },

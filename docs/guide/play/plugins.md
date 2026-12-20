@@ -26,11 +26,12 @@ sidebar_label: 插件指南
 | **KaleidoscopeTavern**（森罗酒馆） | 种葡萄、榨汁、酿酒、接酒、调鸡尾酒 | `/ktrecipe` | 不需要（要接受 CraftEngine 资源包） |
 | **CustomNameplates** | 自定义名牌与聊天气泡 | `/nameplates` / `/bubbles` | 不需要（要接受资源包） |
 | **MUZ** | 斗地主 / 麻将牌桌 | `/muz help` | 不需要（要接受 CraftEngine 资源包） |
+| **RptChess** | 中国象棋棋盘对弈 | `/chess` | 不需要（要接受 CraftEngine 资源包） |
 | **NewFish** | 自定义鱼类、钓鱼图鉴、鱼获品级 | `/newfish codex` | 不需要（要接受资源包） |
 | **FriendsWinePlugin** | 通透模式动画、玩偶与遥控器 | 潜行右键 / 玩偶 | 不需要（要接受资源包） |
 | **MapArt** | 把图片转成地图画 / 壁画 | `/mapart` 或 `/ma` | 不需要 |
 | **CarryYou** | 把玩家 / 生物抱起来、丢出去 | 潜行 + `F` | 不需要 |
-| **CloudMusicSync**（云听歌） | 全服同步听网易云、点歌 | `/music` | 需要 `cloudmusic_sync` Fabric mod |
+| **MineKU Music** | 全服音乐频道：网易云 / QQ 音乐搜歌点歌 | `/music` | 需要 MineKU Music 客户端 mod |
 | **Simple Voice Chat** | 近距离语音、语音分组 | 客户端语音键 | 需要 Simple Voice Chat mod |
 | **PatPat** | 抚摸生物 / 玩家，动作同步给其他人 | 客户端按键 | 需要 PatPat Fabric mod（可选） |
 | **StringDuperFix** | 刷线机音效开关（个人设置） | `/stringduper sounds` | 不需要 |
@@ -140,13 +141,14 @@ sidebar_label: 插件指南
 
 ## 六、听歌、语音与摸摸
 
-### 云听歌（CloudMusicSync）
+### 全服音乐：MineKU Music
 
-`/music` 打开云听歌界面。它和 **Fabric 客户端 mod `cloudmusic_sync`（协议 1.2）** 配套使用：
+`/music`（也可用 `/minekumusic`、`/kum`）是全服音乐频道入口，需要安装 **MineKU Music 1.7.0+ 客户端**，进服后先 `/music join` 加入频道。
 
-- 没装 mod 也能正常进服玩，但**听不到全服同步播放的音乐**；装好重进即可参与。
-- 可以点歌、导入歌单，切换**全服同步**与**个人播放**（个人播放由客户端处理，不会发给服务器）。
-- 全服队列上限 **500 首**；如果所有在线听众都播放失败（例如需要网易云会员），会自动跳过。
+- `/music search <netease|qq> <关键词>` 搜歌，点结果按钮点歌；`/music request <netease|qq> <歌曲ID或MID>` 直接点歌。
+- `/music queue` 看当前歌曲与待播队列，`/music history` 看最近 50 首，`/music vote` 投票切歌（达到频道收听人数 **15%** 即切歌）。
+- 本服目前**点歌免费**，每人最多排队 **3 首**，频道队列 **100 首**，两次点歌间隔 **30 秒**。
+- 没装客户端也能正常进服玩，但听不到全服音乐；`/music login`、`/music reload` 等属于管理员命令。
 
 ### 语音（Simple Voice Chat）
 
@@ -225,6 +227,12 @@ CraftEngine 家具牌桌，支持**斗地主**和内嵌**麻将**。摆好牌桌
 | `/muz status` | 查看牌桌状态 |
 
 摆桌位置被方块挡住会播放警告音；移除牌桌、调试等 `muz.admin` 命令属于管理员功能。
+
+### 中国象棋：RptChess
+
+CraftEngine 渲染棋盘与棋子，玩家**右键棋子选子 / 走棋**，插件负责走子规则与胜负判定。一局分出胜负后 **10 秒**自动恢复开局棋面。
+
+`/rptcs list`（别名 `/chess list`、`/xiangqi list`）查看棋盘；生成、移除棋盘与强制重开属于管理员命令。
 
 ### 钓鱼扩展：NewFish
 

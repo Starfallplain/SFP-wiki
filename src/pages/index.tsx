@@ -29,6 +29,7 @@ type BoardGroup = {name: string; color?: string | null; items: BoardItem[]};
 type BoardData = {ok: boolean; fetchedAt: string; groups: BoardGroup[]};
 
 const BOARD_CACHE_KEY = 'sfp-taskboard-cache';
+const BOARD_PREVIEW_COUNT = 5;
 
 function formatBoardTime(iso?: string) {
   if (!iso) {
@@ -127,6 +128,85 @@ function withBoardMeta(
       })),
     })),
   };
+}
+
+function BoardGroupCard({group}: {group: BoardGroup}) {
+  const [expanded, setExpanded] = React.useState(false);
+  const listId = React.useId();
+  const theme = boardTheme(group.color);
+  const hiddenCount = Math.max(0, group.items.length - BOARD_PREVIEW_COUNT);
+  const visibleItems =
+    hiddenCount > 0 && !expanded
+      ? group.items.slice(0, BOARD_PREVIEW_COUNT)
+      : group.items;
+
+  return (
+    <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-950/50">
+      <div className={`h-1 ${theme.bar}`} />
+      <div className="p-4">
+        <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-800 dark:text-slate-200">
+          <span className={`h-2 w-2 shrink-0 rounded-full ${theme.dot}`} />
+          {group.name}
+          <span className={`rounded-full px-2 py-0.5 text-xs ${theme.count}`}>
+            {group.items.length}
+          </span>
+        </h3>
+        <ul
+          id={listId}
+          className="mt-3 grid gap-x-6 gap-y-3"
+          style={{gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))'}}>
+          {visibleItems.map((item) => (
+            <li key={item.title} className="text-sm leading-snug">
+              <div className="flex flex-wrap items-center gap-2">
+                {item.url ? (
+                  <a
+                    href={item.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-medium text-blue-700! hover:no-underline! dark:text-blue-400!">
+                    {item.title}
+                  </a>
+                ) : (
+                  <span className="font-medium text-slate-800 dark:text-slate-200">
+                    {item.title}
+                  </span>
+                )}
+                <IssueTypeBadge type={item.type} />
+              </div>
+              {(item.assignees.length > 0 || item.priority) && (
+                <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
+                  {item.assignees.length > 0 && <span>负责人：{item.assignees.join('、')}</span>}
+                  {item.priority && <span>优先级：{item.priority}</span>}
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
+        {hiddenCount > 0 && (
+          <button
+            type="button"
+            onClick={() => setExpanded((value) => !value)}
+            aria-expanded={expanded}
+            aria-controls={listId}
+            className="mt-4 inline-flex cursor-pointer items-center gap-1 rounded-full border border-slate-300 bg-white px-3 py-1 text-xs font-medium text-slate-700 transition hover:border-blue-400 hover:text-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-blue-500 dark:hover:text-blue-400">
+            {expanded ? '收起' : `展开剩余 ${hiddenCount} 项`}
+            <svg
+              aria-hidden
+              focusable="false"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className={`h-3.5 w-3.5 transition-transform ${expanded ? 'rotate-180' : ''}`}>
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </button>
+        )}
+      </div>
+    </div>
+  );
 }
 
 function ProjectBoard() {
@@ -236,55 +316,9 @@ function ProjectBoard() {
           <div
             className="mt-6 grid gap-4"
             style={{gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))'}}>
-            {groups.map((group) => {
-              const theme = boardTheme(group.color);
-              return (
-                <div
-                  key={group.name}
-                  className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-950/50">
-                  <div className={`h-1 ${theme.bar}`} />
-                  <div className="p-4">
-                    <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-800 dark:text-slate-200">
-                      <span className={`h-2 w-2 shrink-0 rounded-full ${theme.dot}`} />
-                      {group.name}
-                      <span className={`rounded-full px-2 py-0.5 text-xs ${theme.count}`}>
-                        {group.items.length}
-                      </span>
-                    </h3>
-                    <ul
-                      className="mt-3 grid gap-x-6 gap-y-3"
-                      style={{gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))'}}>
-                  {group.items.map((item) => (
-                    <li key={item.title} className="text-sm leading-snug">
-                      <div className="flex flex-wrap items-center gap-2">
-                        {item.url ? (
-                          <a
-                            href={item.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="font-medium text-blue-700! hover:no-underline! dark:text-blue-400!">
-                            {item.title}
-                          </a>
-                        ) : (
-                          <span className="font-medium text-slate-800 dark:text-slate-200">
-                            {item.title}
-                          </span>
-                        )}
-                        <IssueTypeBadge type={item.type} />
-                      </div>
-                      {(item.assignees.length > 0 || item.priority) && (
-                        <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
-                          {item.assignees.length > 0 && <span>负责人：{item.assignees.join('、')}</span>}
-                          {item.priority && <span>优先级：{item.priority}</span>}
-                        </div>
-                      )}
-                    </li>
-                  ))}
-                    </ul>
-                  </div>
-                </div>
-              );
-            })}
+            {groups.map((group) => (
+              <BoardGroupCard key={group.name} group={group} />
+            ))}
           </div>
         ) : (
           <div className="mt-6 rounded-xl border border-dashed border-slate-300 p-5 text-sm text-slate-500 dark:border-slate-700 dark:text-slate-400">
